@@ -42,29 +42,25 @@
            box-shadow:0 18px 48px -24px rgba(0,0,0,.7); }
   .toast-in{animation:ti .28s ease-out}@keyframes ti{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
   .fade-in{animation:fi .3s ease}@keyframes fi{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-  .pill-on{box-shadow:0 0 0 2px rgba(212,175,55,.6) inset}
   .sk{position:relative;overflow:hidden;background:rgba(250,248,245,.08);border-radius:12px}
   .sk::after{content:"";position:absolute;inset:0;transform:translateX(-100%);
     background:linear-gradient(90deg,transparent,rgba(255,255,255,.1),transparent);animation:sh 1.3s infinite}
   @keyframes sh{100%{transform:translateX(100%)}}
   ::selection{background:#D4AF37;color:#0B132B}
-  input, textarea { color-scheme: light; }
+  input, select, textarea { color-scheme: light; }
 </style>
 </head>
 
 <body class="text-cream">
 <div class="stage">
 
-  <!-- ============ CONFIG BANNER ============ -->
   <div id="configBanner" class="hidden mx-auto max-w-3xl px-4 pt-4">
     <div class="glass rounded-2xl p-4 border border-red-400/40 bg-red-500/10 text-sm">
       <p class="font-semibold text-red-200">⚠️ Supabase is not configured.</p>
-      <p class="mt-1 text-cream/80">Set <code class="text-gold">SUPABASE_URL</code> and
-        <code class="text-gold">SUPABASE_ANON_KEY</code> near the top of this file's script.</p>
+      <p class="mt-1 text-cream/80">Check your Supabase credentials.</p>
     </div>
   </div>
 
-  <!-- ============ LOCK SCREEN ============ -->
   <section id="lockScreen" class="min-h-[100dvh] flex items-center justify-center px-4">
     <div class="glass rounded-3xl p-8 w-full max-w-sm text-center fade-in">
       <p class="font-serifx text-gold/90 tracking-[0.3em] text-[11px] uppercase">Vatsalya Public School</p>
@@ -82,7 +78,6 @@
     </div>
   </section>
 
-  <!-- ============ TOP BAR (shown after auth) ============ -->
   <header id="topBar" class="hidden sticky top-0 z-30 glass">
     <div class="mx-auto max-w-4xl px-4 py-3 flex items-center justify-between gap-3">
       <div class="min-w-0">
@@ -97,14 +92,9 @@
     </div>
   </header>
 
-  <!-- ============================================================= -->
-  <!-- VIEW A — EVENT & MEDIA CONTROLLER  (Vatsalya@123)             -->
-  <!-- Completely removed from DOM until unlocked (see JS)           -->
-  <!-- ============================================================= -->
   <template id="tpl-viewA">
     <main class="mx-auto max-w-4xl px-4 py-6 pb-24 space-y-5 fade-in">
 
-      <!-- status strip -->
       <div class="glass rounded-2xl px-5 py-4 flex items-center justify-between gap-3">
         <div>
           <p class="text-cream/50 text-xs">Current gallery mode</p>
@@ -113,34 +103,44 @@
         <div id="modeIcon" class="text-3xl">🎬</div>
       </div>
 
-      <!-- CARD 1: Release + Date -->
-      <div class="glass rounded-2xl p-5">
-        <h2 class="font-serifx text-xl text-cream">Master Release &amp; Date Control</h2>
-        <p class="text-cream/55 text-sm mt-1 mb-4">Toggle visibility of all photos & videos on the parent portal.</p>
+      <div class="glass rounded-2xl p-5 space-y-4">
+        <h2 class="font-serifx text-xl text-cream">Master Release &amp; Timing Control</h2>
+        <p class="text-cream/55 text-sm">Toggle visibility of all photos & videos and set the main event start time.</p>
 
         <button id="releaseToggle"
           class="w-full rounded-xl py-4 font-bold text-lg transition">—</button>
 
-        <div class="mt-5">
-          <label class="block text-sm font-semibold text-cream/80 mb-1">Release Date Text (shown in "Coming Soon" card)</label>
-          <div class="flex gap-2">
-            <input id="dateInput" type="text" maxlength="80" placeholder="e.g. 5th December 2026"
-              class="flex-1 rounded-xl bg-white/95 text-navy px-4 py-3 outline-none focus:ring-2 focus:ring-gold/40" />
-            <button id="dateSave" class="rounded-xl bg-gold text-navy font-semibold px-5 hover:bg-gold-soft transition">Save</button>
+        <div class="grid sm:grid-cols-2 gap-3 pt-2">
+          <div>
+            <label class="block text-sm font-semibold text-cream/80 mb-1">Release Date Text</label>
+            <div class="flex gap-2">
+              <input id="dateInput" type="text" maxlength="80" placeholder="e.g. 5th Dec 2026"
+                class="flex-1 rounded-xl bg-white/95 text-navy px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-gold/40" />
+              <button id="dateSave" class="rounded-xl bg-gold text-navy font-semibold px-4 text-sm hover:bg-gold-soft transition">Save</button>
+            </div>
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-cream/80 mb-1">Event Start Time (24hr)</label>
+            <div class="flex gap-2">
+              <input id="startTimeInput" type="time"
+                class="flex-1 rounded-xl bg-white/95 text-navy px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-gold/40" />
+              <button id="startTimeSave" class="rounded-xl bg-gold text-navy font-semibold px-4 text-sm hover:bg-gold-soft transition">Save</button>
+            </div>
           </div>
         </div>
       </div>
 
-      <!-- CARD 2: Departure Manager -->
       <div class="glass rounded-2xl p-5">
-        <h2 class="font-serifx text-xl text-cream">Live Student Departure Manager</h2>
-        <p class="text-cream/55 text-sm mt-1 mb-4">Tap a status — it pushes live to every parent instantly.</p>
-        <div id="deptList" class="space-y-3">
-          <div class="sk h-24"></div><div class="sk h-24"></div><div class="sk h-24"></div>
+        <div class="flex items-center justify-between mb-2">
+          <h2 class="font-serifx text-xl text-cream">Live Event Flow Manager</h2>
+          <button id="openAddModal" class="rounded-xl bg-gold text-navy font-semibold px-3.5 py-2 text-xs hover:bg-gold-soft transition">+ Add Performance</button>
+        </div>
+        <p class="text-cream/55 text-sm mb-4">Manage performances, durations, and set live stage status.</p>
+        <div id="flowAdminList" class="space-y-3">
+          <div class="sk h-20"></div><div class="sk h-20"></div>
         </div>
       </div>
 
-      <!-- CARD 3: Drive Links -->
       <div class="glass rounded-2xl p-5">
         <h2 class="font-serifx text-xl text-cream">Google Drive Links Manager</h2>
         <p class="text-cream/55 text-sm mt-1 mb-4">Paste folder links — <code class="text-gold">https://</code> is added automatically.</p>
@@ -177,12 +177,8 @@
     </main>
   </template>
 
-  <!-- ============================================================= -->
-  <!-- VIEW B — PARENT FEEDBACK DASHBOARD  (Feedback@123)            -->
-  <!-- ============================================================= -->
   <template id="tpl-viewB">
     <main class="mx-auto max-w-4xl px-4 py-6 pb-24 space-y-5 fade-in">
-      <!-- analytics -->
       <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
         <div class="glass rounded-2xl p-4 text-center">
           <p class="text-cream/50 text-xs">Total Feedback</p>
@@ -214,10 +210,8 @@
   <div id="viewMount"></div>
 </div>
 
-<!-- toast host -->
 <div id="toastHost" class="fixed bottom-5 inset-x-0 z-50 flex flex-col items-center gap-2 px-4 pointer-events-none"></div>
 
-<!-- confirm modal -->
 <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center px-4">
   <div class="glass rounded-2xl p-6 max-w-sm w-full text-center">
     <p id="confirmText" class="text-cream">Are you sure?</p>
@@ -228,34 +222,66 @@
   </div>
 </div>
 
+<div id="flowModal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center px-4">
+  <div class="glass rounded-2xl p-6 max-w-md w-full">
+    <h3 id="flowModalTitle" class="font-serifx text-xl text-cream mb-4">Add Performance</h3>
+    <form id="flowForm" class="space-y-4">
+      <input type="hidden" id="flowEditId" />
+      <div>
+        <label class="block text-sm font-semibold text-cream/80 mb-1">Performance Title <span class="text-red-400">*</span></label>
+        <input id="flowTitle" type="text" required maxlength="100" placeholder="e.g. Classical Dance — Ghoomar"
+          class="w-full rounded-xl bg-white/95 text-navy px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-gold/40" />
+      </div>
+      <div>
+        <label class="block text-sm font-semibold text-cream/80 mb-1">Performers / Participants <span class="text-red-400">*</span></label>
+        <input id="flowPerf" type="text" required maxlength="100" placeholder="e.g. Class 8 & 9"
+          class="w-full rounded-xl bg-white/95 text-navy px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-gold/40" />
+      </div>
+      <div class="grid grid-cols-3 gap-2">
+        <div>
+          <label class="block text-xs font-semibold text-cream/80 mb-1">Status</label>
+          <select id="flowStatus" class="w-full rounded-xl bg-white/95 text-navy px-2.5 py-2 text-xs outline-none focus:ring-2 focus:ring-gold/40">
+            <option value="Upcoming">Upcoming</option>
+            <option value="Live on Stage">Live on Stage</option>
+            <option value="Completed">Completed</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-cream/80 mb-1">Duration (min)</label>
+          <input id="flowDuration" type="number" min="1" value="10"
+            class="w-full rounded-xl bg-white/95 text-navy px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-gold/40" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-cream/80 mb-1">Sort #</label>
+          <input id="flowOrder" type="number" min="1" value="1"
+            class="w-full rounded-xl bg-white/95 text-navy px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-gold/40" />
+        </div>
+      </div>
+      <div class="flex gap-2 pt-2">
+        <button type="button" id="flowModalCancel" class="flex-1 rounded-xl border border-cream/20 py-2.5 hover:bg-white/5 transition text-sm">Cancel</button>
+        <button type="submit" class="flex-1 rounded-xl bg-gold text-navy font-semibold py-2.5 hover:bg-gold-soft transition text-sm">Save</button>
+      </div>
+    </form>
+  </div>
+</div>
+
 <script>
-/* =====================================================================
-   CONFIG  —  PASTE YOUR SUPABASE CREDENTIALS HERE
-   ===================================================================== */
 const SUPABASE_URL      = 'https://hpqqtgewobddztzysaaf.supabase.co';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhwcXF0Z2V3b2JkZHp0enlzYWFmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU1MjA0MTcsImV4cCI6MjExMTA5NjQxN30.QFVIh1ykoMZW6On_XxdK-SifcI9JtdykFpnCNrawC84';
 
-/* ---- Access passwords (client-side gate — see deployment notes) ---- */
-const PW_EVENT    = 'Vatsalya@123';   // View A
-const PW_FEEDBACK = 'Feedback@123';   // View B
-
-const STATUSES = ['Event in Progress', 'Preparing for Departure', 'Ready for Pickup'];
-const STATUS_BTN = {
-  'Event in Progress':       { on:'bg-amber-500 text-navy',    off:'bg-amber-500/15 text-amber-300 border border-amber-400/30' },
-  'Preparing for Departure': { on:'bg-yellow-400 text-navy',   off:'bg-yellow-400/15 text-yellow-200 border border-yellow-300/30' },
-  'Ready for Pickup':        { on:'bg-emerald-500 text-white', off:'bg-emerald-500/15 text-emerald-300 border border-emerald-400/30' },
-};
+const PW_EVENT    = 'Vatsalya@123';
+const PW_FEEDBACK = 'Feedback@123';
 const SS_ROLE = 'ninaad_admin_role';
 
 let sb = null;
 let classes = [];
+let eventFlow = [];
 let settings = null;
-let role = null;   // 'event' | 'feedback'
+let role = null;
 
 const $  = (s, r=document) => r.querySelector(s);
 const $$ = (s, r=document) => Array.from(r.querySelectorAll(s));
 
-/* ---------------- toast + confirm ---------------- */
 function toast(msg, kind='ok') {
   const el = document.createElement('div');
   const tone = kind==='err' ? 'bg-red-600 text-white'
@@ -266,6 +292,7 @@ function toast(msg, kind='ok') {
   $('#toastHost').appendChild(el);
   setTimeout(()=>{ el.style.transition='opacity .3s'; el.style.opacity='0'; setTimeout(()=>el.remove(),300); }, 3000);
 }
+
 function confirmDialog(text) {
   return new Promise(res => {
     $('#confirmText').textContent = text;
@@ -276,17 +303,22 @@ function confirmDialog(text) {
     yes.addEventListener('click',oy); no.addEventListener('click',on);
   });
 }
+
 function safeUrl(raw) {
   if (!raw) return '';
   let u = String(raw).trim(); if (!u) return '';
   if (!/^https?:\/\//i.test(u)) u = 'https://' + u;
   try { const p=new URL(u); return (p.protocol==='http:'||p.protocol==='https:') ? p.href : ''; } catch { return ''; }
 }
+
 function fmtDateTime(iso){ try{ return new Date(iso).toLocaleString('en-IN',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});}catch{return '';} }
 
-/* =====================================================================
-   AUTH
-   ===================================================================== */
+function parseTimeToMinutes(timeStr) {
+  if (!timeStr) return 18 * 60;
+  const parts = timeStr.split(':');
+  return (parseInt(parts[0]) || 0) * 60 + (parseInt(parts[1]) || 0);
+}
+
 function initLock() {
   $('#lockForm').addEventListener('submit', (e) => {
     e.preventDefault();
@@ -307,7 +339,7 @@ function enterRole(r) {
 function logout() {
   try { sessionStorage.removeItem(SS_ROLE); } catch {}
   role = null;
-  $('#viewMount').innerHTML = '';          // fully unmount the active view's DOM
+  $('#viewMount').innerHTML = '';
   $('#topBar').classList.add('hidden');
   $('#lockScreen').classList.remove('hidden');
   $('#pwInput').value=''; $('#pwError').classList.add('hidden');
@@ -331,12 +363,14 @@ function mountRole() {
   }
 }
 
-/* =====================================================================
-   VIEW A — EVENT & MEDIA CONTROLLER
-   ===================================================================== */
 function wireViewA() {
   $('#releaseToggle').addEventListener('click', toggleRelease);
   $('#dateSave').addEventListener('click', saveDate);
+  $('#startTimeSave').addEventListener('click', saveStartTime);
+  $('#openAddModal').addEventListener('click', () => openFlowModal());
+  $('#flowModalCancel').addEventListener('click', () => $('#flowModal').classList.add('hidden'));
+  $('#flowForm').addEventListener('submit', saveFlowItem);
+
   $$('.urlSave').forEach(b => b.addEventListener('click', () => {
     saveSetting(b.dataset.save, $('#'+b.dataset.src).value, b);
   }));
@@ -346,17 +380,25 @@ function wireViewA() {
 async function loadEventData() {
   if (!sb) return;
   try {
-    const [cRes, sRes] = await Promise.all([
+    const [fRes, cRes, sRes] = await Promise.all([
+      sb.from('event_flow').select('*').order('sort_order', { ascending:true }),
       sb.from('class_data').select('*').order('sort_order', { ascending:true }),
       sb.from('event_settings').select('*').eq('id',1).single(),
     ]);
-    if (cRes.error) throw cRes.error; if (sRes.error) throw sRes.error;
-    classes = cRes.data || []; settings = sRes.data || null;
+    if (fRes.error) throw fRes.error;
+    if (cRes.error) throw cRes.error;
+    if (sRes.error) throw sRes.error;
+
+    eventFlow = fRes.data || [];
+    classes = cRes.data || [];
+    settings = sRes.data || null;
+
     paintModeStrip(); paintReleaseBtn();
     $('#dateInput').value = settings?.release_date_text || '';
+    $('#startTimeInput').value = settings?.event_start_time || '18:00';
     $('#musicUrl').value = settings?.music_act_drive_url || '';
     $('#highlightUrl').value = settings?.highlights_drive_url || '';
-    renderDeptList(); renderDanceList();
+    renderFlowAdminList(); renderDanceList();
   } catch (e) { console.error(e); toast('Could not load event data.', 'err'); }
 }
 
@@ -378,7 +420,7 @@ async function toggleRelease() {
   if (!settings) return;
   const next = !settings.is_released;
   if (next) { const ok = await confirmDialog('Release ALL photos & videos to parents now?'); if (!ok) return; }
-  settings.is_released = next;                 // optimistic
+  settings.is_released = next;
   paintModeStrip(); paintReleaseBtn();
   const { error } = await sb.from('event_settings').update({ is_released: next }).eq('id',1);
   if (error) { settings.is_released = !next; paintModeStrip(); paintReleaseBtn(); toast('Update failed.', 'err'); }
@@ -394,6 +436,17 @@ async function saveDate() {
   else { settings.release_date_text = val || 'Coming Soon'; toast('Release date saved.'); }
 }
 
+async function saveStartTime() {
+  const val = $('#startTimeInput').value.trim();
+  const btn = $('#startTimeSave'); const old = btn.textContent; btn.textContent='…'; btn.disabled=true;
+  const { error } = await sb.from('event_settings').update({ event_start_time: val || '18:00' }).eq('id',1);
+  // Reset any stored actual_start_time on performances if master start time is reset
+  await sb.from('event_flow').update({ actual_start_time: null }).neq('id', 0);
+  btn.textContent=old; btn.disabled=false;
+  if (error) toast('Could not save start time.', 'err');
+  else { settings.event_start_time = val || '18:00'; toast('Event start time saved & schedule reset.'); loadEventData(); }
+}
+
 async function saveSetting(col, raw, btn) {
   const clean = safeUrl(raw);
   if (raw && raw.trim() && !clean) { toast('That doesn\'t look like a valid link.', 'warn'); return; }
@@ -404,65 +457,146 @@ async function saveSetting(col, raw, btn) {
   else { settings[col] = clean; if (clean) { const src = col==='music_act_drive_url' ? '#musicUrl' : '#highlightUrl'; $(src).value = clean; } toast('Link saved.'); }
 }
 
-/* ---- departure manager ---- */
-function renderDeptList() {
-  const box = $('#deptList'); box.innerHTML='';
-  classes.forEach(c => {
+function renderFlowAdminList() {
+  const box = $('#flowAdminList'); box.innerHTML='';
+  if (!eventFlow.length) {
+    box.innerHTML = '<div class="text-center text-cream/50 py-4 text-sm">No performances added yet. Click "+ Add Performance" above.</div>';
+    return;
+  }
+
+  eventFlow.forEach(item => {
+    const isLive = item.status === 'Live on Stage';
+
     const row = document.createElement('div');
-    row.className = 'rounded-xl bg-navy-600/40 border border-gold/10 p-3';
+    row.className = 'rounded-xl p-3.5 border transition flex items-center justify-between gap-3 ' +
+      (isLive ? 'bg-emerald-500/10 border-emerald-400/50' : 'bg-navy-600/30 border-gold/15');
 
-    const head = document.createElement('div');
-    head.className = 'flex items-center justify-between mb-2';
-    const nm = document.createElement('span'); nm.className='font-semibold text-cream'; nm.textContent = c.class_name;
-    const cur = document.createElement('span'); cur.className='text-[11px] text-cream/50'; cur.textContent = c.departure_status;
-    head.append(nm, cur);
-    row.appendChild(head);
+    const left = document.createElement('div'); left.className = 'min-w-0';
+    const meta = document.createElement('div'); meta.className = 'flex items-center gap-2 mb-0.5';
+    const ord = document.createElement('span'); ord.className = 'text-xs px-2 py-0.5 rounded bg-gold/15 text-gold font-bold'; ord.textContent = '#' + item.sort_order;
+    const dur = document.createElement('span'); dur.className = 'text-xs px-2 py-0.5 rounded bg-white/10 text-cream/80'; dur.textContent = (item.duration_mins || 10) + ' mins';
+    const stat = document.createElement('span'); stat.className = 'text-[11px] font-semibold ' + (isLive ? 'text-emerald-300 font-bold' : 'text-cream/60'); stat.textContent = item.status;
+    meta.append(ord, dur, stat);
 
-    const btns = document.createElement('div');
-    btns.className = 'grid grid-cols-3 gap-1.5';
-    STATUSES.forEach(s => {
-      const active = c.departure_status === s;
-      const b = document.createElement('button');
-      b.className = 'text-[11px] font-semibold rounded-lg py-2 px-1 transition ' + (active ? STATUS_BTN[s].on : STATUS_BTN[s].off);
-      b.textContent = s.replace('Preparing for Departure','Preparing').replace('Ready for Pickup','Ready').replace('Event in Progress','In Progress');
-      b.addEventListener('click', () => setDeparture(c, s));
-      btns.appendChild(b);
-    });
-    row.appendChild(btns);
+    const t = document.createElement('div'); t.className = 'font-semibold text-cream text-sm'; t.textContent = item.title;
+    const p = document.createElement('div'); p.className = 'text-xs text-cream/60 mt-0.5'; p.textContent = item.performers;
+    left.append(meta, t, p);
 
-    const noteWrap = document.createElement('div');
-    noteWrap.className = 'flex gap-2 mt-2';
-    const note = document.createElement('input');
-    note.type='text'; note.maxLength=120; note.value = c.departure_note || '';
-    note.placeholder='Gate / time note (e.g. Pickup from Gate No. 2)';
-    note.className='flex-1 rounded-lg bg-white/95 text-navy px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-gold/40';
-    const nsave = document.createElement('button');
-    nsave.className='rounded-lg bg-gold text-navy font-semibold px-3 text-sm hover:bg-gold-soft transition'; nsave.textContent='Save';
-    nsave.addEventListener('click', () => saveNote(c, note.value, nsave));
-    noteWrap.append(note, nsave);
-    row.appendChild(noteWrap);
+    const right = document.createElement('div'); right.className = 'flex items-center gap-2 shrink-0';
 
+    if (!isLive) {
+      const liveBtn = document.createElement('button');
+      liveBtn.className = 'text-xs px-2.5 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 hover:bg-emerald-500/30 transition';
+      liveBtn.textContent = 'Set Live 🔴';
+      liveBtn.addEventListener('click', () => quickSetLive(item));
+      right.appendChild(liveBtn);
+    }
+
+    const editBtn = document.createElement('button');
+    editBtn.className = 'text-xs px-2.5 py-1.5 rounded-lg bg-navy-600 border border-gold/20 hover:bg-navy-700 transition';
+    editBtn.textContent = 'Edit';
+    editBtn.addEventListener('click', () => openFlowModal(item));
+    right.appendChild(editBtn);
+
+    const delBtn = document.createElement('button');
+    delBtn.className = 'text-xs px-2.5 py-1.5 rounded-lg bg-red-500/20 border border-red-400/30 text-red-200 hover:bg-red-500/30 transition';
+    delBtn.textContent = 'Del';
+    delBtn.addEventListener('click', () => deleteFlowItem(item));
+    right.appendChild(delBtn);
+
+    row.append(left, right);
     box.appendChild(row);
   });
 }
 
-async function setDeparture(c, status) {
-  const prev = c.departure_status;
-  c.departure_status = status; renderDeptList();     // optimistic
-  const { error } = await sb.from('class_data').update({ departure_status: status }).eq('id', c.id);
-  if (error) { c.departure_status = prev; renderDeptList(); toast('Update failed.', 'err'); }
-  else toast(`${c.class_name} → ${status}`);
+function openFlowModal(item = null) {
+  $('#flowEditId').value = item ? item.id : '';
+  $('#flowTitle').value = item ? item.title : '';
+  $('#flowPerf').value = item ? item.performers : '';
+  $('#flowStatus').value = item ? item.status : 'Upcoming';
+  $('#flowDuration').value = item ? (item.duration_mins || 10) : 10;
+  $('#flowOrder').value = item ? item.sort_order : (eventFlow.length + 1);
+  $('#flowModalTitle').textContent = item ? 'Edit Performance' : 'Add Performance';
+  $('#flowModal').classList.remove('hidden');
 }
 
-async function saveNote(c, val, btn) {
-  const old = btn.textContent; btn.textContent='…'; btn.disabled=true;
-  const { error } = await sb.from('class_data').update({ departure_note: val.trim() }).eq('id', c.id);
-  btn.textContent=old; btn.disabled=false;
-  if (error) toast('Could not save note.', 'err');
-  else { c.departure_note = val.trim(); toast(`${c.class_name} note saved.`); }
+async function saveFlowItem(e) {
+  e.preventDefault();
+  const id = $('#flowEditId').value;
+  const payload = {
+    title: $('#flowTitle').value.trim(),
+    performers: $('#flowPerf').value.trim(),
+    status: $('#flowStatus').value,
+    duration_mins: Number($('#flowDuration').value) || 10,
+    sort_order: Number($('#flowOrder').value) || 1,
+  };
+
+  if (payload.status === 'Live on Stage') {
+    await sb.from('event_flow').update({ status: 'Completed' }).eq('status', 'Live on Stage');
+    const now = new Date();
+    payload.actual_start_time = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+  } else if (payload.status === 'Upcoming') {
+    payload.actual_start_time = null;
+  }
+
+  let error = null;
+  if (id) {
+    const res = await sb.from('event_flow').update(payload).eq('id', id);
+    error = res.error;
+  } else {
+    const res = await sb.from('event_flow').insert(payload);
+    error = res.error;
+  }
+
+  if (error) { toast('Could not save performance.', 'err'); return; }
+  $('#flowModal').classList.add('hidden');
+  toast('Performance saved successfully.');
+  loadEventData();
 }
 
-/* ---- dance links ---- */
+// TRAIN TRACKER LIVE BUTTON: Freezes past completed items & anchors future schedule to current live time
+async function quickSetLive(item) {
+  // 1. Freeze any earlier completed items that didn't have an explicit start time yet
+  let runningMins = parseTimeToMinutes(settings?.event_start_time || '18:00');
+  for (const f of eventFlow) {
+    if (f.id === item.id) break;
+    if (f.actual_start_time) {
+      runningMins = parseTimeToMinutes(f.actual_start_time);
+    } else {
+      const h = String(Math.floor((runningMins / 60) % 24)).padStart(2, '0');
+      const m = String(runningMins % 60).padStart(2, '0');
+      await sb.from('event_flow').update({ actual_start_time: `${h}:${m}` }).eq('id', f.id);
+    }
+    runningMins += (f.duration_mins || 10);
+  }
+
+  // 2. Mark previous live performance as Completed
+  await sb.from('event_flow').update({ status: 'Completed' }).eq('status', 'Live on Stage');
+
+  // 3. Record exact current clock time as actual_start_time for the newly live item
+  const now = new Date();
+  const liveTimeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+  const { error } = await sb.from('event_flow').update({
+    status: 'Live on Stage',
+    actual_start_time: liveTimeStr
+  }).eq('id', item.id);
+
+  if (error) { toast('Could not set live.', 'err'); return; }
+
+  toast(`"${item.title}" is now Live at ${liveTimeStr}! Upcoming schedule updated. 🔴`);
+  loadEventData();
+}
+
+async function deleteFlowItem(item) {
+  const ok = await confirmDialog(`Delete "${item.title}"?`);
+  if (!ok) return;
+  const { error } = await sb.from('event_flow').delete().eq('id', item.id);
+  if (error) { toast('Delete failed.', 'err'); return; }
+  toast('Performance deleted.');
+  loadEventData();
+}
+
 function renderDanceList() {
   const box = $('#danceList'); box.innerHTML='';
   classes.forEach(c => {
@@ -504,9 +638,6 @@ async function saveAllDance() {
   toast(`Saved ${ok} link(s)` + (bad ? `, ${bad} skipped (invalid/failed).` : '.'), bad ? 'warn' : 'ok');
 }
 
-/* =====================================================================
-   VIEW B — FEEDBACK DASHBOARD
-   ===================================================================== */
 let feedbackRows = [];
 
 function wireViewB() {
@@ -517,7 +648,6 @@ function wireViewB() {
 async function loadFeedback() {
   if (!sb) return;
   try {
-    // ensure class list for the filter dropdown
     if (!classes.length) {
       const c = await sb.from('class_data').select('class_name,sort_order').order('sort_order',{ascending:true});
       if (!c.error) classes = c.data || [];
@@ -596,9 +726,6 @@ async function deleteFeedback(r) {
   renderStats(); renderFeedback(); toast('Feedback deleted.');
 }
 
-/* =====================================================================
-   BOOT
-   ===================================================================== */
 function boot() {
   initLock();
 
@@ -607,7 +734,6 @@ function boot() {
   if (!configured) { $('#configBanner').classList.remove('hidden'); }
   else { sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY); }
 
-  // restore session role (survives refresh, not a new tab-close)
   let saved = null;
   try { saved = sessionStorage.getItem(SS_ROLE); } catch {}
   if (saved === 'event' || saved === 'feedback') { role = saved; mountRole(); }
