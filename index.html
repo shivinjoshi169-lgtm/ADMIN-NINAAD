@@ -3,743 +3,179 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<meta name="robots" content="noindex, nofollow" />
-<title>NINAAD · Admin Console</title>
+<title>Admin · NINAD — Vatsalya Public School</title>
 
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Playfair+Display:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
   tailwind.config = {
-    theme: { extend: {
-      colors: {
-        navy:  { DEFAULT:'#0B132B', 700:'#121B3A', 600:'#1B2550' },
-        gold:  { DEFAULT:'#D4AF37', soft:'#E7C96A' },
-        cream: '#FAF8F5',
+    theme: {
+      extend: {
+        colors: {
+          navy:  { DEFAULT: '#0B132B', 700: '#121B3A', 600: '#1B2550' },
+          gold:  { DEFAULT: '#D4AF37', soft: '#E7C96A' },
+          cream: '#FAF8F5',
+        },
+        fontFamily: {
+          regal: ['Cinzel', 'serif'],
+          sans:  ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+        },
       },
-      fontFamily: {
-        regal:['Cinzel','serif'], serifx:['"Playfair Display"','serif'],
-        sans:['"Plus Jakarta Sans"','system-ui','sans-serif'],
-      },
-    }},
+    },
   };
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
-  html, body { background:#0B132B; }
-  body { font-family:'Plus Jakarta Sans', system-ui, sans-serif; }
-  .stage {
-    background:
-      radial-gradient(1000px 600px at 50% -10%, rgba(212,175,55,0.08), transparent 60%),
-      linear-gradient(180deg,#0B132B,#0C1430 60%,#0B132B);
-    min-height:100dvh;
+  body { background: #0B132B; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
+  .glass {
+    background: rgba(250,248,245,0.05);
+    border: 1px solid rgba(212,175,55,0.22);
+    backdrop-filter: blur(12px);
   }
-  .glass { background:rgba(250,248,245,0.045); border:1px solid rgba(212,175,55,0.2);
-           backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
-           box-shadow:0 18px 48px -24px rgba(0,0,0,.7); }
-  .toast-in{animation:ti .28s ease-out}@keyframes ti{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
-  .fade-in{animation:fi .3s ease}@keyframes fi{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-  .sk{position:relative;overflow:hidden;background:rgba(250,248,245,.08);border-radius:12px}
-  .sk::after{content:"";position:absolute;inset:0;transform:translateX(-100%);
-    background:linear-gradient(90deg,transparent,rgba(255,255,255,.1),transparent);animation:sh 1.3s infinite}
-  @keyframes sh{100%{transform:translateX(100%)}}
-  ::selection{background:#D4AF37;color:#0B132B}
-  input, select, textarea { color-scheme: light; }
 </style>
 </head>
 
-<body class="text-cream">
-<div class="stage">
-
-  <div id="configBanner" class="hidden mx-auto max-w-3xl px-4 pt-4">
-    <div class="glass rounded-2xl p-4 border border-red-400/40 bg-red-500/10 text-sm">
-      <p class="font-semibold text-red-200">⚠️ Supabase is not configured.</p>
-      <p class="mt-1 text-cream/80">Check your Supabase credentials.</p>
+<body class="text-cream min-h-dvh px-4 py-10">
+  <div class="max-w-lg mx-auto">
+    <div class="text-center mb-7">
+      <p class="text-gold/80 text-xs uppercase tracking-[0.28em]">Vatsalya Public School</p>
+      <h1 class="font-regal text-gold text-3xl sm:text-4xl font-bold tracking-widest mt-1">NINAD ADMIN</h1>
+      <p class="text-cream/60 text-xs mt-2">Single-link Photos &amp; Videos control</p>
     </div>
-  </div>
 
-  <section id="lockScreen" class="min-h-[100dvh] flex items-center justify-center px-4">
-    <div class="glass rounded-3xl p-8 w-full max-w-sm text-center fade-in">
-      <p class="font-serifx text-gold/90 tracking-[0.3em] text-[11px] uppercase">Vatsalya Public School</p>
-      <h1 class="font-regal font-bold text-gold text-3xl tracking-[0.18em] mt-1">NINAAD</h1>
-      <p class="text-cream/60 text-sm mt-4 mb-6">Admin Console — enter your access password.</p>
-
-      <form id="lockForm" class="space-y-3">
-        <input id="pwInput" type="password" autocomplete="current-password" placeholder="Password"
-          class="w-full rounded-xl bg-white/95 text-navy px-4 py-3 text-center tracking-widest outline-none focus:ring-2 focus:ring-gold/50" />
-        <button type="submit" class="w-full rounded-xl bg-gold text-navy font-semibold py-3 hover:bg-gold-soft transition">
-          Unlock
-        </button>
-      </form>
-      <p id="pwError" class="hidden text-red-300 text-sm mt-3">Incorrect password. Please try again.</p>
-    </div>
-  </section>
-
-  <header id="topBar" class="hidden sticky top-0 z-30 glass">
-    <div class="mx-auto max-w-4xl px-4 py-3 flex items-center justify-between gap-3">
-      <div class="min-w-0">
-        <span class="font-regal text-gold tracking-widest">NINAAD</span>
-        <span id="roleBadge" class="ml-2 align-middle text-[10px] px-2 py-1 rounded-full bg-gold/15 border border-gold/40 text-gold-soft"></span>
-      </div>
-      <div class="flex items-center gap-2">
-        <a id="previewLink" href="index.html" target="_blank" rel="noopener"
-           class="text-xs px-3 py-1.5 rounded-lg bg-navy-600/60 border border-gold/20 hover:bg-navy-600 transition">Preview Portal ↗</a>
-        <button id="logoutBtn" class="text-xs px-3 py-1.5 rounded-lg bg-red-500/80 text-white hover:bg-red-500 transition">Logout</button>
-      </div>
-    </div>
-  </header>
-
-  <template id="tpl-viewA">
-    <main class="mx-auto max-w-4xl px-4 py-6 pb-24 space-y-5 fade-in">
-
-      <div class="glass rounded-2xl px-5 py-4 flex items-center justify-between gap-3">
+    <div class="glass rounded-3xl p-6 sm:p-7 space-y-5">
+      <!-- Release Toggle -->
+      <div class="flex items-center justify-between gap-4 rounded-2xl bg-navy-700/80 border border-gold/15 p-4">
         <div>
-          <p class="text-cream/50 text-xs">Current gallery mode</p>
-          <p id="modeBadge" class="font-semibold text-lg">—</p>
+          <p class="font-semibold text-sm text-cream">Release Photos &amp; Videos</p>
+          <p id="statusHint" class="text-xs text-cream/60 mt-0.5">Currently hidden (Coming Soon)</p>
         </div>
-        <div id="modeIcon" class="text-3xl">🎬</div>
+        <label class="inline-flex items-center cursor-pointer">
+          <input id="isReleased" type="checkbox" class="sr-only peer" />
+          <div class="w-12 h-7 bg-white/15 rounded-full peer peer-checked:bg-gold relative after:content-[''] after:absolute after:top-1 after:left-1 after:bg-navy after:w-5 after:h-5 after:rounded-full after:transition peer-checked:translate-x-5"></div>
+        </label>
       </div>
 
-      <div class="glass rounded-2xl p-5 space-y-4">
-        <h2 class="font-serifx text-xl text-cream">Master Release &amp; Timing Control</h2>
-        <p class="text-cream/55 text-sm">Toggle visibility of all photos & videos and set the main event start time.</p>
-
-        <button id="releaseToggle"
-          class="w-full rounded-xl py-4 font-bold text-lg transition">—</button>
-
-        <div class="grid sm:grid-cols-2 gap-3 pt-2">
-          <div>
-            <label class="block text-sm font-semibold text-cream/80 mb-1">Release Date Text</label>
-            <div class="flex gap-2">
-              <input id="dateInput" type="text" maxlength="80" placeholder="e.g. 5th Dec 2026"
-                class="flex-1 rounded-xl bg-white/95 text-navy px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-gold/40" />
-              <button id="dateSave" class="rounded-xl bg-gold text-navy font-semibold px-4 text-sm hover:bg-gold-soft transition">Save</button>
-            </div>
-          </div>
-          <div>
-            <label class="block text-sm font-semibold text-cream/80 mb-1">Event Start Time (24hr)</label>
-            <div class="flex gap-2">
-              <input id="startTimeInput" type="time"
-                class="flex-1 rounded-xl bg-white/95 text-navy px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-gold/40" />
-              <button id="startTimeSave" class="rounded-xl bg-gold text-navy font-semibold px-4 text-sm hover:bg-gold-soft transition">Save</button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="glass rounded-2xl p-5">
-        <div class="flex items-center justify-between mb-2">
-          <h2 class="font-serifx text-xl text-cream">Live Event Flow Manager</h2>
-          <button id="openAddModal" class="rounded-xl bg-gold text-navy font-semibold px-3.5 py-2 text-xs hover:bg-gold-soft transition">+ Add Performance</button>
-        </div>
-        <p class="text-cream/55 text-sm mb-4">Manage performances, durations, and set live stage status.</p>
-        <div id="flowAdminList" class="space-y-3">
-          <div class="sk h-20"></div><div class="sk h-20"></div>
-        </div>
-      </div>
-
-      <div class="glass rounded-2xl p-5">
-        <h2 class="font-serifx text-xl text-cream">Google Drive Links Manager</h2>
-        <p class="text-cream/55 text-sm mt-1 mb-4">Paste folder links — <code class="text-gold">https://</code> is added automatically.</p>
-
-        <div class="space-y-3">
-          <div>
-            <label class="block text-sm font-semibold text-cream/80 mb-1">🎼 Music &amp; Act (All Classes)</label>
-            <div class="flex gap-2">
-              <input id="musicUrl" type="text" placeholder="drive.google.com/…"
-                class="flex-1 rounded-xl bg-white/95 text-navy px-4 py-2.5 outline-none focus:ring-2 focus:ring-gold/40" />
-              <button data-save="music_act_drive_url" data-src="musicUrl" class="urlSave rounded-xl bg-gold text-navy font-semibold px-4 hover:bg-gold-soft transition">Save</button>
-            </div>
-          </div>
-          <div>
-            <label class="block text-sm font-semibold text-cream/80 mb-1">✨ Event Highlights</label>
-            <div class="flex gap-2">
-              <input id="highlightUrl" type="text" placeholder="drive.google.com/…"
-                class="flex-1 rounded-xl bg-white/95 text-navy px-4 py-2.5 outline-none focus:ring-2 focus:ring-gold/40" />
-              <button data-save="highlights_drive_url" data-src="highlightUrl" class="urlSave rounded-xl bg-gold text-navy font-semibold px-4 hover:bg-gold-soft transition">Save</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="h-px bg-gold/15 my-5"></div>
-
-        <div class="flex items-center justify-between mb-3">
-          <h3 class="font-semibold text-cream">Class-Wise Dance Links</h3>
-          <button id="saveAllDance" class="text-xs px-3 py-1.5 rounded-lg bg-navy-600/70 border border-gold/30 text-gold-soft hover:bg-navy-600 transition">Save All</button>
-        </div>
-        <div id="danceList" class="space-y-2">
-          <div class="sk h-11"></div><div class="sk h-11"></div><div class="sk h-11"></div>
-        </div>
-      </div>
-    </main>
-  </template>
-
-  <template id="tpl-viewB">
-    <main class="mx-auto max-w-4xl px-4 py-6 pb-24 space-y-5 fade-in">
-      <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
-        <div class="glass rounded-2xl p-4 text-center">
-          <p class="text-cream/50 text-xs">Total Feedback</p>
-          <p id="statTotal" class="font-bold text-3xl text-gold mt-1">—</p>
-        </div>
-        <div class="glass rounded-2xl p-4 text-center">
-          <p class="text-cream/50 text-xs">Average Rating</p>
-          <p id="statAvg" class="font-bold text-3xl text-gold mt-1">—</p>
-        </div>
-        <div class="glass rounded-2xl p-4 col-span-2 sm:col-span-1">
-          <label class="block text-cream/50 text-xs mb-1">Filter by Class</label>
-          <select id="classFilter" class="w-full rounded-lg bg-white/95 text-navy px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-gold/40">
-            <option value="">All Classes</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="flex items-center justify-between">
-        <h2 class="font-serifx text-xl text-cream">Parent Feedback</h2>
-        <button id="fbRefresh" class="text-xs px-3 py-1.5 rounded-lg bg-navy-600/60 border border-gold/20 hover:bg-navy-600 transition">⟳ Refresh</button>
-      </div>
-
-      <div id="fbFeed" class="space-y-3">
-        <div class="sk h-28"></div><div class="sk h-28"></div>
-      </div>
-    </main>
-  </template>
-
-  <div id="viewMount"></div>
-</div>
-
-<div id="toastHost" class="fixed bottom-5 inset-x-0 z-50 flex flex-col items-center gap-2 px-4 pointer-events-none"></div>
-
-<div id="confirmModal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center px-4">
-  <div class="glass rounded-2xl p-6 max-w-sm w-full text-center">
-    <p id="confirmText" class="text-cream">Are you sure?</p>
-    <div class="flex gap-2 mt-5">
-      <button id="confirmNo" class="flex-1 rounded-xl border border-cream/20 py-2.5 hover:bg-white/5 transition">Cancel</button>
-      <button id="confirmYes" class="flex-1 rounded-xl bg-red-500 text-white font-semibold py-2.5 hover:bg-red-600 transition">Confirm</button>
-    </div>
-  </div>
-</div>
-
-<div id="flowModal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center px-4">
-  <div class="glass rounded-2xl p-6 max-w-md w-full">
-    <h3 id="flowModalTitle" class="font-serifx text-xl text-cream mb-4">Add Performance</h3>
-    <form id="flowForm" class="space-y-4">
-      <input type="hidden" id="flowEditId" />
+      <!-- Single Google Drive Link Field -->
       <div>
-        <label class="block text-sm font-semibold text-cream/80 mb-1">Performance Title <span class="text-red-400">*</span></label>
-        <input id="flowTitle" type="text" required maxlength="100" placeholder="e.g. Classical Dance — Ghoomar"
-          class="w-full rounded-xl bg-white/95 text-navy px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-gold/40" />
+        <label for="driveUrl" class="block text-xs font-semibold uppercase tracking-wider text-gold/90 mb-2">
+          Photos &amp; Videos Drive Link (Single Link)
+        </label>
+        <input
+          id="driveUrl"
+          type="url"
+          placeholder="https://drive.google.com/drive/folders/..."
+          class="w-full rounded-xl bg-navy-700 border border-gold/25 px-4 py-3 text-sm text-cream placeholder:text-cream/35 outline-none focus:border-gold"
+        />
+        <p class="text-[11px] text-cream/55 mt-1.5">
+          Parents will see a single "Photos &amp; Videos" button opening this folder.
+        </p>
       </div>
+
+      <!-- Release Date / Note (optional) -->
       <div>
-        <label class="block text-sm font-semibold text-cream/80 mb-1">Performers / Participants <span class="text-red-400">*</span></label>
-        <input id="flowPerf" type="text" required maxlength="100" placeholder="e.g. Class 8 & 9"
-          class="w-full rounded-xl bg-white/95 text-navy px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-gold/40" />
+        <label for="releaseDateText" class="block text-xs font-semibold uppercase tracking-wider text-gold/90 mb-2">
+          Coming Soon Date Text <span class="text-cream/40 font-normal normal-case">(optional)</span>
+        </label>
+        <input
+          id="releaseDateText"
+          type="text"
+          placeholder="e.g. Coming Soon"
+          class="w-full rounded-xl bg-navy-700 border border-gold/25 px-4 py-3 text-sm text-cream placeholder:text-cream/35 outline-none focus:border-gold"
+        />
       </div>
-      <div class="grid grid-cols-3 gap-2">
-        <div>
-          <label class="block text-xs font-semibold text-cream/80 mb-1">Status</label>
-          <select id="flowStatus" class="w-full rounded-xl bg-white/95 text-navy px-2.5 py-2 text-xs outline-none focus:ring-2 focus:ring-gold/40">
-            <option value="Upcoming">Upcoming</option>
-            <option value="Live on Stage">Live on Stage</option>
-            <option value="Completed">Completed</option>
-          </select>
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-cream/80 mb-1">Duration (min)</label>
-          <input id="flowDuration" type="number" min="1" value="10"
-            class="w-full rounded-xl bg-white/95 text-navy px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-gold/40" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-cream/80 mb-1">Sort #</label>
-          <input id="flowOrder" type="number" min="1" value="1"
-            class="w-full rounded-xl bg-white/95 text-navy px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-gold/40" />
-        </div>
-      </div>
-      <div class="flex gap-2 pt-2">
-        <button type="button" id="flowModalCancel" class="flex-1 rounded-xl border border-cream/20 py-2.5 hover:bg-white/5 transition text-sm">Cancel</button>
-        <button type="submit" class="flex-1 rounded-xl bg-gold text-navy font-semibold py-2.5 hover:bg-gold-soft transition text-sm">Save</button>
-      </div>
-    </form>
+
+      <button
+        id="saveBtn"
+        type="button"
+        class="w-full rounded-xl bg-gold text-navy font-bold py-3.5 text-sm tracking-wide hover:bg-gold-soft transition disabled:opacity-50"
+      >
+        Save Changes
+      </button>
+
+      <p id="msgBox" class="text-center text-xs min-h-[18px]"></p>
+    </div>
   </div>
-</div>
 
 <script>
 const SUPABASE_URL      = 'https://hpqqtgewobddztzysaaf.supabase.co';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhwcXF0Z2V3b2JkZHp0enlzYWFmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU1MjA0MTcsImV4cCI6MjExMTA5NjQxN30.QFVIh1ykoMZW6On_XxdK-SifcI9JtdykFpnCNrawC84';
 
-const PW_EVENT    = 'Vatsalya@123';
-const PW_FEEDBACK = 'Feedback@123';
-const SS_ROLE = 'ninaad_admin_role';
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-let sb = null;
-let classes = [];
-let eventFlow = [];
-let settings = null;
-let role = null;
+const $ = (id) => document.getElementById(id);
 
-const $  = (s, r=document) => r.querySelector(s);
-const $$ = (s, r=document) => Array.from(r.querySelectorAll(s));
-
-function toast(msg, kind='ok') {
-  const el = document.createElement('div');
-  const tone = kind==='err' ? 'bg-red-600 text-white'
-            : kind==='warn' ? 'bg-amber-500 text-navy'
-            : 'bg-navy-700 text-gold border border-gold/40';
-  el.className = `toast-in pointer-events-auto max-w-sm w-full text-sm font-medium px-4 py-3 rounded-xl shadow-lg ${tone}`;
-  el.textContent = msg;
-  $('#toastHost').appendChild(el);
-  setTimeout(()=>{ el.style.transition='opacity .3s'; el.style.opacity='0'; setTimeout(()=>el.remove(),300); }, 3000);
+function updateHint() {
+  $('statusHint').textContent = $('isReleased').checked
+    ? 'Live for parents (Button visible)'
+    : 'Hidden for parents (Coming Soon shown)';
 }
 
-function confirmDialog(text) {
-  return new Promise(res => {
-    $('#confirmText').textContent = text;
-    $('#confirmModal').classList.remove('hidden');
-    const yes=$('#confirmYes'), no=$('#confirmNo');
-    const done=(v)=>{ $('#confirmModal').classList.add('hidden'); yes.removeEventListener('click',oy); no.removeEventListener('click',on); res(v); };
-    const oy=()=>done(true), on=()=>done(false);
-    yes.addEventListener('click',oy); no.addEventListener('click',on);
-  });
+function setMsg(text, isErr = false) {
+  const el = $('msgBox');
+  el.textContent = text;
+  el.className = 'text-center text-xs min-h-[18px] ' + (isErr ? 'text-red-300' : 'text-emerald-300');
 }
 
-function safeUrl(raw) {
-  if (!raw) return '';
-  let u = String(raw).trim(); if (!u) return '';
-  if (!/^https?:\/\//i.test(u)) u = 'https://' + u;
-  try { const p=new URL(u); return (p.protocol==='http:'||p.protocol==='https:') ? p.href : ''; } catch { return ''; }
-}
-
-function fmtDateTime(iso){ try{ return new Date(iso).toLocaleString('en-IN',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});}catch{return '';} }
-
-function parseTimeToMinutes(timeStr) {
-  if (!timeStr) return 18 * 60;
-  const parts = timeStr.split(':');
-  return (parseInt(parts[0]) || 0) * 60 + (parseInt(parts[1]) || 0);
-}
-
-function initLock() {
-  $('#lockForm').addEventListener('submit', (e) => {
-    e.preventDefault();
-    const pw = $('#pwInput').value;
-    if (pw === PW_EVENT)         enterRole('event');
-    else if (pw === PW_FEEDBACK) enterRole('feedback');
-    else { $('#pwError').classList.remove('hidden'); $('#pwInput').value=''; }
-  });
-  $('#logoutBtn').addEventListener('click', logout);
-}
-
-function enterRole(r) {
-  role = r;
-  try { sessionStorage.setItem(SS_ROLE, r); } catch {}
-  mountRole();
-}
-
-function logout() {
-  try { sessionStorage.removeItem(SS_ROLE); } catch {}
-  role = null;
-  $('#viewMount').innerHTML = '';
-  $('#topBar').classList.add('hidden');
-  $('#lockScreen').classList.remove('hidden');
-  $('#pwInput').value=''; $('#pwError').classList.add('hidden');
-}
-
-function mountRole() {
-  $('#lockScreen').classList.add('hidden');
-  $('#topBar').classList.remove('hidden');
-  $('#viewMount').innerHTML = '';
-
-  if (role === 'event') {
-    $('#roleBadge').textContent = 'Event & Media Controller';
-    $('#viewMount').appendChild($('#tpl-viewA').content.cloneNode(true));
-    wireViewA();
-    loadEventData();
-  } else {
-    $('#roleBadge').textContent = 'Feedback Reviewer';
-    $('#viewMount').appendChild($('#tpl-viewB').content.cloneNode(true));
-    wireViewB();
-    loadFeedback();
-  }
-}
-
-function wireViewA() {
-  $('#releaseToggle').addEventListener('click', toggleRelease);
-  $('#dateSave').addEventListener('click', saveDate);
-  $('#startTimeSave').addEventListener('click', saveStartTime);
-  $('#openAddModal').addEventListener('click', () => openFlowModal());
-  $('#flowModalCancel').addEventListener('click', () => $('#flowModal').classList.add('hidden'));
-  $('#flowForm').addEventListener('submit', saveFlowItem);
-
-  $$('.urlSave').forEach(b => b.addEventListener('click', () => {
-    saveSetting(b.dataset.save, $('#'+b.dataset.src).value, b);
-  }));
-  $('#saveAllDance').addEventListener('click', saveAllDance);
-}
-
-async function loadEventData() {
-  if (!sb) return;
+async function loadSettings() {
   try {
-    const [fRes, cRes, sRes] = await Promise.all([
-      sb.from('event_flow').select('*').order('sort_order', { ascending:true }),
-      sb.from('class_data').select('*').order('sort_order', { ascending:true }),
-      sb.from('event_settings').select('*').eq('id',1).single(),
-    ]);
-    if (fRes.error) throw fRes.error;
-    if (cRes.error) throw cRes.error;
-    if (sRes.error) throw sRes.error;
+    const { data, error } = await sb
+      .from('event_settings')
+      .select('is_released, release_date_text, highlights_drive_url, music_act_drive_url')
+      .eq('id', 1)
+      .single();
 
-    eventFlow = fRes.data || [];
-    classes = cRes.data || [];
-    settings = sRes.data || null;
-
-    paintModeStrip(); paintReleaseBtn();
-    $('#dateInput').value = settings?.release_date_text || '';
-    $('#startTimeInput').value = settings?.event_start_time || '18:00';
-    $('#musicUrl').value = settings?.music_act_drive_url || '';
-    $('#highlightUrl').value = settings?.highlights_drive_url || '';
-    renderFlowAdminList(); renderDanceList();
-  } catch (e) { console.error(e); toast('Could not load event data.', 'err'); }
-}
-
-function paintModeStrip() {
-  const live = settings?.is_released;
-  $('#modeBadge').textContent = live ? 'LIVE / RELEASED MODE' : 'COMING SOON MODE';
-  $('#modeBadge').className = 'font-semibold text-lg ' + (live ? 'text-emerald-300' : 'text-amber-300');
-  $('#modeIcon').textContent = live ? '🟢' : '🟡';
-}
-
-function paintReleaseBtn() {
-  const btn = $('#releaseToggle'); const live = settings?.is_released;
-  btn.textContent = live ? 'Switch Back to Coming Soon' : 'RELEASE ALL PHOTOS & VIDEOS';
-  btn.className = 'w-full rounded-xl py-4 font-bold text-lg transition ' +
-    (live ? 'bg-red-500/90 text-white hover:bg-red-500' : 'bg-emerald-500 text-white hover:bg-emerald-600');
-}
-
-async function toggleRelease() {
-  if (!settings) return;
-  const next = !settings.is_released;
-  if (next) { const ok = await confirmDialog('Release ALL photos & videos to parents now?'); if (!ok) return; }
-  settings.is_released = next;
-  paintModeStrip(); paintReleaseBtn();
-  const { error } = await sb.from('event_settings').update({ is_released: next }).eq('id',1);
-  if (error) { settings.is_released = !next; paintModeStrip(); paintReleaseBtn(); toast('Update failed.', 'err'); }
-  else toast(next ? 'Photos & videos are now LIVE.' : 'Switched back to Coming Soon.');
-}
-
-async function saveDate() {
-  const val = $('#dateInput').value.trim();
-  const btn = $('#dateSave'); const old = btn.textContent; btn.textContent='…'; btn.disabled=true;
-  const { error } = await sb.from('event_settings').update({ release_date_text: val || 'Coming Soon' }).eq('id',1);
-  btn.textContent=old; btn.disabled=false;
-  if (error) toast('Could not save date.', 'err');
-  else { settings.release_date_text = val || 'Coming Soon'; toast('Release date saved.'); }
-}
-
-async function saveStartTime() {
-  const val = $('#startTimeInput').value.trim();
-  const btn = $('#startTimeSave'); const old = btn.textContent; btn.textContent='…'; btn.disabled=true;
-  const { error } = await sb.from('event_settings').update({ event_start_time: val || '18:00' }).eq('id',1);
-  // Reset any stored actual_start_time on performances if master start time is reset
-  await sb.from('event_flow').update({ actual_start_time: null }).neq('id', 0);
-  btn.textContent=old; btn.disabled=false;
-  if (error) toast('Could not save start time.', 'err');
-  else { settings.event_start_time = val || '18:00'; toast('Event start time saved & schedule reset.'); loadEventData(); }
-}
-
-async function saveSetting(col, raw, btn) {
-  const clean = safeUrl(raw);
-  if (raw && raw.trim() && !clean) { toast('That doesn\'t look like a valid link.', 'warn'); return; }
-  const old = btn.textContent; btn.textContent='…'; btn.disabled=true;
-  const { error } = await sb.from('event_settings').update({ [col]: clean }).eq('id',1);
-  btn.textContent=old; btn.disabled=false;
-  if (error) toast('Could not save link.', 'err');
-  else { settings[col] = clean; if (clean) { const src = col==='music_act_drive_url' ? '#musicUrl' : '#highlightUrl'; $(src).value = clean; } toast('Link saved.'); }
-}
-
-function renderFlowAdminList() {
-  const box = $('#flowAdminList'); box.innerHTML='';
-  if (!eventFlow.length) {
-    box.innerHTML = '<div class="text-center text-cream/50 py-4 text-sm">No performances added yet. Click "+ Add Performance" above.</div>';
-    return;
-  }
-
-  eventFlow.forEach(item => {
-    const isLive = item.status === 'Live on Stage';
-
-    const row = document.createElement('div');
-    row.className = 'rounded-xl p-3.5 border transition flex items-center justify-between gap-3 ' +
-      (isLive ? 'bg-emerald-500/10 border-emerald-400/50' : 'bg-navy-600/30 border-gold/15');
-
-    const left = document.createElement('div'); left.className = 'min-w-0';
-    const meta = document.createElement('div'); meta.className = 'flex items-center gap-2 mb-0.5';
-    const ord = document.createElement('span'); ord.className = 'text-xs px-2 py-0.5 rounded bg-gold/15 text-gold font-bold'; ord.textContent = '#' + item.sort_order;
-    const dur = document.createElement('span'); dur.className = 'text-xs px-2 py-0.5 rounded bg-white/10 text-cream/80'; dur.textContent = (item.duration_mins || 10) + ' mins';
-    const stat = document.createElement('span'); stat.className = 'text-[11px] font-semibold ' + (isLive ? 'text-emerald-300 font-bold' : 'text-cream/60'); stat.textContent = item.status;
-    meta.append(ord, dur, stat);
-
-    const t = document.createElement('div'); t.className = 'font-semibold text-cream text-sm'; t.textContent = item.title;
-    const p = document.createElement('div'); p.className = 'text-xs text-cream/60 mt-0.5'; p.textContent = item.performers;
-    left.append(meta, t, p);
-
-    const right = document.createElement('div'); right.className = 'flex items-center gap-2 shrink-0';
-
-    if (!isLive) {
-      const liveBtn = document.createElement('button');
-      liveBtn.className = 'text-xs px-2.5 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 hover:bg-emerald-500/30 transition';
-      liveBtn.textContent = 'Set Live 🔴';
-      liveBtn.addEventListener('click', () => quickSetLive(item));
-      right.appendChild(liveBtn);
+    if (error) throw error;
+    if (data) {
+      $('isReleased').checked = Boolean(data.is_released);
+      $('driveUrl').value = data.highlights_drive_url || data.music_act_drive_url || '';
+      $('releaseDateText').value = data.release_date_text || '';
+      updateHint();
     }
-
-    const editBtn = document.createElement('button');
-    editBtn.className = 'text-xs px-2.5 py-1.5 rounded-lg bg-navy-600 border border-gold/20 hover:bg-navy-700 transition';
-    editBtn.textContent = 'Edit';
-    editBtn.addEventListener('click', () => openFlowModal(item));
-    right.appendChild(editBtn);
-
-    const delBtn = document.createElement('button');
-    delBtn.className = 'text-xs px-2.5 py-1.5 rounded-lg bg-red-500/20 border border-red-400/30 text-red-200 hover:bg-red-500/30 transition';
-    delBtn.textContent = 'Del';
-    delBtn.addEventListener('click', () => deleteFlowItem(item));
-    right.appendChild(delBtn);
-
-    row.append(left, right);
-    box.appendChild(row);
-  });
+  } catch (err) {
+    console.error(err);
+    setMsg('Could not load current settings.', true);
+  }
 }
 
-function openFlowModal(item = null) {
-  $('#flowEditId').value = item ? item.id : '';
-  $('#flowTitle').value = item ? item.title : '';
-  $('#flowPerf').value = item ? item.performers : '';
-  $('#flowStatus').value = item ? item.status : 'Upcoming';
-  $('#flowDuration').value = item ? (item.duration_mins || 10) : 10;
-  $('#flowOrder').value = item ? item.sort_order : (eventFlow.length + 1);
-  $('#flowModalTitle').textContent = item ? 'Edit Performance' : 'Add Performance';
-  $('#flowModal').classList.remove('hidden');
-}
+async function saveSettings() {
+  const btn = $('saveBtn');
+  btn.disabled = true;
+  btn.textContent = 'Saving…';
+  setMsg('');
 
-async function saveFlowItem(e) {
-  e.preventDefault();
-  const id = $('#flowEditId').value;
+  const link = $('driveUrl').value.trim();
   const payload = {
-    title: $('#flowTitle').value.trim(),
-    performers: $('#flowPerf').value.trim(),
-    status: $('#flowStatus').value,
-    duration_mins: Number($('#flowDuration').value) || 10,
-    sort_order: Number($('#flowOrder').value) || 1,
+    is_released: $('isReleased').checked,
+    highlights_drive_url: link || null,
+    music_act_drive_url: null,
+    release_date_text: $('releaseDateText').value.trim() || null,
   };
 
-  if (payload.status === 'Live on Stage') {
-    await sb.from('event_flow').update({ status: 'Completed' }).eq('status', 'Live on Stage');
-    const now = new Date();
-    payload.actual_start_time = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-  } else if (payload.status === 'Upcoming') {
-    payload.actual_start_time = null;
-  }
-
-  let error = null;
-  if (id) {
-    const res = await sb.from('event_flow').update(payload).eq('id', id);
-    error = res.error;
-  } else {
-    const res = await sb.from('event_flow').insert(payload);
-    error = res.error;
-  }
-
-  if (error) { toast('Could not save performance.', 'err'); return; }
-  $('#flowModal').classList.add('hidden');
-  toast('Performance saved successfully.');
-  loadEventData();
-}
-
-// TRAIN TRACKER LIVE BUTTON: Freezes past completed items & anchors future schedule to current live time
-async function quickSetLive(item) {
-  // 1. Freeze any earlier completed items that didn't have an explicit start time yet
-  let runningMins = parseTimeToMinutes(settings?.event_start_time || '18:00');
-  for (const f of eventFlow) {
-    if (f.id === item.id) break;
-    if (f.actual_start_time) {
-      runningMins = parseTimeToMinutes(f.actual_start_time);
-    } else {
-      const h = String(Math.floor((runningMins / 60) % 24)).padStart(2, '0');
-      const m = String(runningMins % 60).padStart(2, '0');
-      await sb.from('event_flow').update({ actual_start_time: `${h}:${m}` }).eq('id', f.id);
-    }
-    runningMins += (f.duration_mins || 10);
-  }
-
-  // 2. Mark previous live performance as Completed
-  await sb.from('event_flow').update({ status: 'Completed' }).eq('status', 'Live on Stage');
-
-  // 3. Record exact current clock time as actual_start_time for the newly live item
-  const now = new Date();
-  const liveTimeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-
-  const { error } = await sb.from('event_flow').update({
-    status: 'Live on Stage',
-    actual_start_time: liveTimeStr
-  }).eq('id', item.id);
-
-  if (error) { toast('Could not set live.', 'err'); return; }
-
-  toast(`"${item.title}" is now Live at ${liveTimeStr}! Upcoming schedule updated. 🔴`);
-  loadEventData();
-}
-
-async function deleteFlowItem(item) {
-  const ok = await confirmDialog(`Delete "${item.title}"?`);
-  if (!ok) return;
-  const { error } = await sb.from('event_flow').delete().eq('id', item.id);
-  if (error) { toast('Delete failed.', 'err'); return; }
-  toast('Performance deleted.');
-  loadEventData();
-}
-
-function renderDanceList() {
-  const box = $('#danceList'); box.innerHTML='';
-  classes.forEach(c => {
-    const row = document.createElement('div');
-    row.className='flex items-center gap-2';
-    const tag = document.createElement('span'); tag.className='w-16 shrink-0 text-xs text-cream/70'; tag.textContent = c.class_name;
-    const inp = document.createElement('input');
-    inp.type='text'; inp.value = c.dance_drive_url || ''; inp.placeholder='drive.google.com/…';
-    inp.dataset.id = c.id;
-    inp.className='danceInput flex-1 rounded-lg bg-white/95 text-navy px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-gold/40';
-    const b = document.createElement('button');
-    b.className='rounded-lg bg-gold text-navy font-semibold px-3 text-sm hover:bg-gold-soft transition'; b.textContent='Save';
-    b.addEventListener('click', () => saveDance(c, inp.value, b));
-    row.append(tag, inp, b);
-    box.appendChild(row);
-  });
-}
-
-async function saveDance(c, raw, btn) {
-  const clean = safeUrl(raw);
-  if (raw && raw.trim() && !clean) { toast(`${c.class_name}: invalid link.`, 'warn'); return; }
-  const old = btn.textContent; btn.textContent='…'; btn.disabled=true;
-  const { error } = await sb.from('class_data').update({ dance_drive_url: clean }).eq('id', c.id);
-  btn.textContent=old; btn.disabled=false;
-  if (error) toast(`${c.class_name}: save failed.`, 'err');
-  else { c.dance_drive_url = clean; toast(`${c.class_name} dance link saved.`); }
-}
-
-async function saveAllDance() {
-  const inputs = $$('.danceInput');
-  let ok=0, bad=0;
-  for (const inp of inputs) {
-    const c = classes.find(x => x.id === Number(inp.dataset.id)); if (!c) continue;
-    const clean = safeUrl(inp.value);
-    if (inp.value.trim() && !clean) { bad++; continue; }
-    const { error } = await sb.from('class_data').update({ dance_drive_url: clean }).eq('id', c.id);
-    if (error) bad++; else { c.dance_drive_url = clean; inp.value = clean; ok++; }
-  }
-  toast(`Saved ${ok} link(s)` + (bad ? `, ${bad} skipped (invalid/failed).` : '.'), bad ? 'warn' : 'ok');
-}
-
-let feedbackRows = [];
-
-function wireViewB() {
-  $('#fbRefresh').addEventListener('click', loadFeedback);
-  $('#classFilter').addEventListener('change', renderFeedback);
-}
-
-async function loadFeedback() {
-  if (!sb) return;
   try {
-    if (!classes.length) {
-      const c = await sb.from('class_data').select('class_name,sort_order').order('sort_order',{ascending:true});
-      if (!c.error) classes = c.data || [];
-    }
-    const { data, error } = await sb.from('parent_feedback').select('*').order('created_at',{ascending:false});
+    const { error } = await sb
+      .from('event_settings')
+      .update(payload)
+      .eq('id', 1);
+
     if (error) throw error;
-    feedbackRows = data || [];
-    populateFilter();
-    renderStats(); renderFeedback();
-  } catch (e) { console.error(e); toast('Could not load feedback.', 'err'); }
-}
-
-function populateFilter() {
-  const sel = $('#classFilter'); const cur = sel.value;
-  sel.querySelectorAll('option:not([value=""])').forEach(o=>o.remove());
-  classes.forEach(c => { const o=document.createElement('option'); o.value=c.class_name; o.textContent=c.class_name; sel.appendChild(o); });
-  if (cur) sel.value = cur;
-}
-
-function renderStats() {
-  $('#statTotal').textContent = feedbackRows.length;
-  if (feedbackRows.length) {
-    const avg = feedbackRows.reduce((s,r)=>s+(r.rating||0),0) / feedbackRows.length;
-    $('#statAvg').textContent = avg.toFixed(1) + ' / 5';
-  } else $('#statAvg').textContent = '—';
-}
-
-function renderFeedback() {
-  const feed = $('#fbFeed'); const filter = $('#classFilter').value;
-  const rows = filter ? feedbackRows.filter(r => r.student_class === filter) : feedbackRows;
-  feed.innerHTML = '';
-
-  if (!rows.length) {
-    const empty = document.createElement('div');
-    empty.className='glass rounded-2xl p-8 text-center text-cream/55'; empty.textContent='No feedback yet.';
-    feed.appendChild(empty); return;
+    setMsg('Saved! Live page will update automatically.');
+  } catch (err) {
+    console.error(err);
+    setMsg('Error saving: ' + (err.message || 'Check Supabase permissions'), true);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Save Changes';
   }
-
-  rows.forEach(r => {
-    const card = document.createElement('div');
-    card.className='glass rounded-2xl p-4 fade-in';
-
-    const top = document.createElement('div'); top.className='flex items-start justify-between gap-3';
-    const left = document.createElement('div'); left.className='min-w-0';
-
-    const stars = document.createElement('div'); stars.className='text-gold text-sm';
-    stars.textContent = '★'.repeat(r.rating||0) + '☆'.repeat(5-(r.rating||0));
-    const who = document.createElement('div'); who.className='mt-1 flex items-center gap-2 flex-wrap';
-    const nm = document.createElement('span'); nm.className='font-semibold text-cream'; nm.textContent = r.parent_name || 'Anonymous Parent';
-    const cl = document.createElement('span'); cl.className='text-[10px] px-2 py-0.5 rounded-full bg-gold/15 border border-gold/30 text-gold-soft'; cl.textContent = r.student_class || '—';
-    who.append(nm, cl);
-    left.append(stars, who);
-
-    const del = document.createElement('button');
-    del.className='shrink-0 text-xs px-3 py-1.5 rounded-lg bg-red-500/80 text-white hover:bg-red-500 transition'; del.textContent='Delete';
-    del.addEventListener('click', () => deleteFeedback(r));
-    top.append(left, del);
-    card.appendChild(top);
-
-    const msg = document.createElement('p'); msg.className='text-cream/85 text-sm mt-3 whitespace-pre-wrap break-words'; msg.textContent = r.message || '';
-    card.appendChild(msg);
-
-    const date = document.createElement('p'); date.className='text-cream/40 text-[11px] mt-2'; date.textContent = fmtDateTime(r.created_at);
-    card.appendChild(date);
-
-    feed.appendChild(card);
-  });
 }
 
-async function deleteFeedback(r) {
-  const ok = await confirmDialog('Delete this feedback entry? This cannot be undone.');
-  if (!ok) return;
-  const { error } = await sb.from('parent_feedback').delete().eq('id', r.id);
-  if (error) { toast('Delete failed.', 'err'); return; }
-  feedbackRows = feedbackRows.filter(x => x.id !== r.id);
-  renderStats(); renderFeedback(); toast('Feedback deleted.');
-}
-
-function boot() {
-  initLock();
-
-  const configured = SUPABASE_URL && SUPABASE_ANON_KEY &&
-    !SUPABASE_URL.includes('YOUR_SUPABASE') && !SUPABASE_ANON_KEY.includes('YOUR_SUPABASE');
-  if (!configured) { $('#configBanner').classList.remove('hidden'); }
-  else { sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY); }
-
-  let saved = null;
-  try { saved = sessionStorage.getItem(SS_ROLE); } catch {}
-  if (saved === 'event' || saved === 'feedback') { role = saved; mountRole(); }
-}
-
-document.addEventListener('DOMContentLoaded', boot);
+$('isReleased').addEventListener('change', updateHint);
+$('saveBtn').addEventListener('click', saveSettings);
+document.addEventListener('DOMContentLoaded', loadSettings);
 </script>
 </body>
 </html>
