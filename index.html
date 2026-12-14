@@ -37,7 +37,6 @@
     border: 1px solid rgba(212,175,55,0.22);
     backdrop-filter: blur(12px);
   }
-  .tab-active { color: #0B132B; background: #D4AF37; }
 </style>
 </head>
 
@@ -50,48 +49,33 @@
       <h1 class="font-regal text-gold text-3xl sm:text-4xl font-bold tracking-widest mt-1">NINAD ADMIN</h1>
     </div>
 
-    <!-- ============ LOGIN SCREEN ============ -->
-    <div id="loginBox" class="glass rounded-3xl p-6 sm:p-8 max-w-md mx-auto">
-      <h2 class="font-serifx text-xl text-cream text-center">Admin Sign In</h2>
-      <p class="text-cream/60 text-xs text-center mt-1 mb-5">Sign in with your Supabase admin credentials</p>
+    <!-- ============ PASSWORD UNLOCK SCREEN ============ -->
+    <div id="unlockBox" class="glass rounded-3xl p-6 sm:p-8 max-w-md mx-auto">
+      <h2 class="font-serifx text-xl text-cream text-center">Enter Access Password</h2>
+      <p class="text-cream/60 text-xs text-center mt-1 mb-5">Enter password to access Photos &amp; Videos or Feedback</p>
 
-      <form id="loginForm" class="space-y-4">
-        <div>
-          <label class="block text-xs font-semibold uppercase tracking-wider text-gold/90 mb-1.5">Email</label>
-          <input id="loginEmail" type="email" required placeholder="admin@school.com"
-            class="w-full rounded-xl bg-navy-700 border border-gold/25 px-4 py-3 text-sm text-cream outline-none focus:border-gold" />
-        </div>
+      <form id="unlockForm" class="space-y-4">
         <div>
           <label class="block text-xs font-semibold uppercase tracking-wider text-gold/90 mb-1.5">Password</label>
-          <input id="loginPass" type="password" required placeholder="••••••••"
+          <input id="passInput" type="password" required placeholder="Enter password"
             class="w-full rounded-xl bg-navy-700 border border-gold/25 px-4 py-3 text-sm text-cream outline-none focus:border-gold" />
         </div>
-        <button id="loginBtn" type="submit"
+        <button type="submit"
           class="w-full rounded-xl bg-gold text-navy font-bold py-3.5 text-sm tracking-wide hover:bg-gold-soft transition">
-          Login to Admin Panel
+          Unlock
         </button>
-        <p id="loginErr" class="text-center text-xs text-red-300 min-h-[16px]"></p>
+        <p id="unlockErr" class="text-center text-xs text-red-300 min-h-[16px]"></p>
       </form>
     </div>
 
-    <!-- ============ DASHBOARD (AFTER LOGIN) ============ -->
-    <div id="dashBox" class="hidden space-y-5">
-
-      <!-- Top Bar: Tabs + Logout -->
-      <div class="glass rounded-2xl p-1.5 flex items-center gap-1.5">
-        <button data-tab="gallery" class="atab tab-active flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition">
-          Photos &amp; Videos
-        </button>
-        <button data-tab="feedback" class="atab flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition text-cream/70">
-          Feedback (<span id="fbCount">0</span>)
-        </button>
-        <button id="logoutBtn" type="button" class="px-3 py-2.5 rounded-xl text-xs font-semibold text-red-300 hover:bg-red-500/15 transition">
-          Logout
-        </button>
+    <!-- ============ SECTION A: PHOTOS & VIDEOS (Vatsalya@123) ============ -->
+    <section id="panel-gallery" class="hidden space-y-4">
+      <div class="flex items-center justify-between glass rounded-2xl px-4 py-3">
+        <span class="text-xs font-semibold uppercase tracking-wider text-gold">Photos &amp; Videos Access</span>
+        <button id="lockBtn1" type="button" class="text-xs font-semibold text-red-300 hover:underline">Lock</button>
       </div>
 
-      <!-- TAB 1: SINGLE GALLERY LINK CONTROL -->
-      <section id="apanel-gallery" class="apanel glass rounded-3xl p-6 sm:p-7 space-y-5">
+      <div class="glass rounded-3xl p-6 sm:p-7 space-y-5">
         <div class="flex items-center justify-between gap-4 rounded-2xl bg-navy-700/80 border border-gold/15 p-4">
           <div>
             <p class="font-semibold text-sm text-cream">Release Photos &amp; Videos</p>
@@ -128,40 +112,78 @@
         </button>
 
         <p id="msgBox" class="text-center text-xs min-h-[18px]"></p>
-      </section>
+      </div>
+    </section>
 
-      <!-- TAB 2: PARENT FEEDBACK VIEWER -->
-      <section id="apanel-feedback" class="apanel hidden space-y-4">
-        <div class="glass rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 class="font-serifx text-lg text-cream">Parent Feedback</h2>
-            <p id="avgRatingText" class="text-xs text-gold mt-0.5">Loading ratings…</p>
-          </div>
-          <div class="flex items-center gap-2">
-            <select id="filterClass" class="rounded-xl bg-navy-700 border border-gold/25 px-3 py-2 text-xs text-cream outline-none">
-              <option value="ALL">All Classes</option>
-            </select>
-            <button id="refreshFb" type="button" class="rounded-xl bg-navy-700 border border-gold/25 px-3 py-2 text-xs text-gold hover:bg-navy-600">
-              ⟳ Refresh
-            </button>
-          </div>
+    <!-- ============ SECTION B: PARENT FEEDBACK (Feedback@123) ============ -->
+    <section id="panel-feedback" class="hidden space-y-4">
+      <div class="flex items-center justify-between glass rounded-2xl px-4 py-3">
+        <span class="text-xs font-semibold uppercase tracking-wider text-gold">Parent Feedback Access</span>
+        <button id="lockBtn2" type="button" class="text-xs font-semibold text-red-300 hover:underline">Lock</button>
+      </div>
+
+      <div class="glass rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="font-serifx text-lg text-cream">Parent Feedback (<span id="fbCount">0</span>)</h2>
+          <p id="avgRatingText" class="text-xs text-gold mt-0.5">Loading ratings…</p>
         </div>
-
-        <div id="fbList" class="space-y-3">
-          <div class="glass rounded-2xl p-6 text-center text-sm text-cream/60">Loading feedback…</div>
+        <div class="flex items-center gap-2">
+          <select id="filterClass" class="rounded-xl bg-navy-700 border border-gold/25 px-3 py-2 text-xs text-cream outline-none">
+            <option value="ALL">All Classes</option>
+          </select>
+          <button id="refreshFb" type="button" class="rounded-xl bg-navy-700 border border-gold/25 px-3 py-2 text-xs text-gold hover:bg-navy-600">
+            ⟳ Refresh
+          </button>
         </div>
-      </section>
+      </div>
 
-    </div>
+      <div id="fbList" class="space-y-3">
+        <div class="glass rounded-2xl p-6 text-center text-sm text-cream/60">Loading feedback…</div>
+      </div>
+    </section>
+
   </div>
 
 <script>
 const SUPABASE_URL      = 'https://hpqqtgewobddztzysaaf.supabase.co';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhwcXF0Z2V3b2JkZHp0enlzYWFmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU1MjA0MTcsImV4cCI6MjExMTA5NjQxN30.QFVIh1ykoMZW6On_XxdK-SifcI9JtdykFpnCNrawC84';
 
+const PASS_GALLERY  = 'Vatsalya@123';
+const PASS_FEEDBACK = 'Feedback@123';
+
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 const $ = (id) => document.getElementById(id);
 let allFeedback = [];
+
+function showMode(mode) {
+  $('unlockBox').classList.toggle('hidden', mode !== null);
+  $('panel-gallery').classList.toggle('hidden', mode !== 'gallery');
+  $('panel-feedback').classList.toggle('hidden', mode !== 'feedback');
+  $('unlockErr').textContent = '';
+
+  if (mode === 'gallery') {
+    loadSettings();
+  } else if (mode === 'feedback') {
+    loadFeedback();
+  } else {
+    $('passInput').value = '';
+  }
+}
+
+$('unlockForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const entered = $('passInput').value;
+  if (entered === PASS_GALLERY) {
+    showMode('gallery');
+  } else if (entered === PASS_FEEDBACK) {
+    showMode('feedback');
+  } else {
+    $('unlockErr').textContent = 'Incorrect password.';
+  }
+});
+
+$('lockBtn1').addEventListener('click', () => showMode(null));
+$('lockBtn2').addEventListener('click', () => showMode(null));
 
 function updateHint() {
   $('statusHint').textContent = $('isReleased').checked
@@ -174,44 +196,6 @@ function setMsg(text, isErr = false) {
   el.textContent = text;
   el.className = 'text-center text-xs min-h-[18px] ' + (isErr ? 'text-red-300' : 'text-emerald-300');
 }
-
-function showDashboard(show) {
-  $('loginBox').classList.toggle('hidden', show);
-  $('dashBox').classList.toggle('hidden', !show);
-  if (show) {
-    loadSettings();
-    loadFeedback();
-  }
-}
-
-async function checkSession() {
-  const { data } = await sb.auth.getSession();
-  showDashboard(Boolean(data?.session));
-}
-
-$('loginForm').addEventListener('submit', async (e) => {
-  e.preventDefault();
-  $('loginErr').textContent = '';
-  const btn = $('loginBtn');
-  btn.disabled = true; btn.textContent = 'Signing in…';
-
-  const email = $('loginEmail').value.trim();
-  const password = $('loginPass').value;
-
-  const { error } = await sb.auth.signInWithPassword({ email, password });
-  btn.disabled = false; btn.textContent = 'Login to Admin Panel';
-
-  if (error) {
-    $('loginErr').textContent = error.message || 'Invalid credentials.';
-  } else {
-    showDashboard(true);
-  }
-});
-
-$('logoutBtn').addEventListener('click', async () => {
-  await sb.auth.signOut();
-  showDashboard(false);
-});
 
 async function loadSettings() {
   try {
@@ -270,7 +254,6 @@ async function loadFeedback() {
     allFeedback = data || [];
     $('fbCount').textContent = allFeedback.length;
 
-    // Populate class filter
     const sel = $('filterClass');
     const prev = sel.value;
     const uniqueClasses = [...new Set(allFeedback.map(f => f.student_class).filter(Boolean))];
@@ -346,22 +329,10 @@ function renderFeedback() {
   });
 }
 
-// Tabs
-document.querySelectorAll('.atab').forEach(btn => {
-  btn.addEventListener('click', () => {
-    document.querySelectorAll('.atab').forEach(b => { b.classList.remove('tab-active'); b.classList.add('text-cream/70'); });
-    btn.classList.add('tab-active'); btn.classList.remove('text-cream/70');
-    document.querySelectorAll('.apanel').forEach(p => p.classList.add('hidden'));
-    $('apanel-' + btn.dataset.tab).classList.remove('hidden');
-  });
-});
-
 $('isReleased').addEventListener('change', updateHint);
 $('saveBtn').addEventListener('click', saveSettings);
 $('filterClass').addEventListener('change', renderFeedback);
 $('refreshFb').addEventListener('click', loadFeedback);
-
-document.addEventListener('DOMContentLoaded', checkSession);
 </script>
 </body>
 </html>
