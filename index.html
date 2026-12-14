@@ -7,7 +7,7 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Playfair+Display:wght@600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
@@ -20,8 +20,9 @@
           cream: '#FAF8F5',
         },
         fontFamily: {
-          regal: ['Cinzel', 'serif'],
-          sans:  ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+          regal:  ['Cinzel', 'serif'],
+          serifx: ['"Playfair Display"', 'serif'],
+          sans:   ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
         },
       },
     },
@@ -36,68 +37,121 @@
     border: 1px solid rgba(212,175,55,0.22);
     backdrop-filter: blur(12px);
   }
+  .tab-active { color: #0B132B; background: #D4AF37; }
 </style>
 </head>
 
-<body class="text-cream min-h-dvh px-4 py-10">
-  <div class="max-w-lg mx-auto">
+<body class="text-cream min-h-dvh px-4 py-8">
+  <div class="max-w-2xl mx-auto">
+
+    <!-- HEADER -->
     <div class="text-center mb-7">
       <p class="text-gold/80 text-xs uppercase tracking-[0.28em]">Vatsalya Public School</p>
       <h1 class="font-regal text-gold text-3xl sm:text-4xl font-bold tracking-widest mt-1">NINAD ADMIN</h1>
-      <p class="text-cream/60 text-xs mt-2">Single-link Photos &amp; Videos control</p>
     </div>
 
-    <div class="glass rounded-3xl p-6 sm:p-7 space-y-5">
-      <!-- Release Toggle -->
-      <div class="flex items-center justify-between gap-4 rounded-2xl bg-navy-700/80 border border-gold/15 p-4">
+    <!-- ============ LOGIN SCREEN ============ -->
+    <div id="loginBox" class="glass rounded-3xl p-6 sm:p-8 max-w-md mx-auto">
+      <h2 class="font-serifx text-xl text-cream text-center">Admin Sign In</h2>
+      <p class="text-cream/60 text-xs text-center mt-1 mb-5">Sign in with your Supabase admin credentials</p>
+
+      <form id="loginForm" class="space-y-4">
         <div>
-          <p class="font-semibold text-sm text-cream">Release Photos &amp; Videos</p>
-          <p id="statusHint" class="text-xs text-cream/60 mt-0.5">Currently hidden (Coming Soon)</p>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-gold/90 mb-1.5">Email</label>
+          <input id="loginEmail" type="email" required placeholder="admin@school.com"
+            class="w-full rounded-xl bg-navy-700 border border-gold/25 px-4 py-3 text-sm text-cream outline-none focus:border-gold" />
         </div>
-        <label class="inline-flex items-center cursor-pointer">
-          <input id="isReleased" type="checkbox" class="sr-only peer" />
-          <div class="w-12 h-7 bg-white/15 rounded-full peer peer-checked:bg-gold relative after:content-[''] after:absolute after:top-1 after:left-1 after:bg-navy after:w-5 after:h-5 after:rounded-full after:transition peer-checked:translate-x-5"></div>
-        </label>
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-gold/90 mb-1.5">Password</label>
+          <input id="loginPass" type="password" required placeholder="••••••••"
+            class="w-full rounded-xl bg-navy-700 border border-gold/25 px-4 py-3 text-sm text-cream outline-none focus:border-gold" />
+        </div>
+        <button id="loginBtn" type="submit"
+          class="w-full rounded-xl bg-gold text-navy font-bold py-3.5 text-sm tracking-wide hover:bg-gold-soft transition">
+          Login to Admin Panel
+        </button>
+        <p id="loginErr" class="text-center text-xs text-red-300 min-h-[16px]"></p>
+      </form>
+    </div>
+
+    <!-- ============ DASHBOARD (AFTER LOGIN) ============ -->
+    <div id="dashBox" class="hidden space-y-5">
+
+      <!-- Top Bar: Tabs + Logout -->
+      <div class="glass rounded-2xl p-1.5 flex items-center gap-1.5">
+        <button data-tab="gallery" class="atab tab-active flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition">
+          Photos &amp; Videos
+        </button>
+        <button data-tab="feedback" class="atab flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition text-cream/70">
+          Feedback (<span id="fbCount">0</span>)
+        </button>
+        <button id="logoutBtn" type="button" class="px-3 py-2.5 rounded-xl text-xs font-semibold text-red-300 hover:bg-red-500/15 transition">
+          Logout
+        </button>
       </div>
 
-      <!-- Single Google Drive Link Field -->
-      <div>
-        <label for="driveUrl" class="block text-xs font-semibold uppercase tracking-wider text-gold/90 mb-2">
-          Photos &amp; Videos Drive Link (Single Link)
-        </label>
-        <input
-          id="driveUrl"
-          type="url"
-          placeholder="https://drive.google.com/drive/folders/..."
-          class="w-full rounded-xl bg-navy-700 border border-gold/25 px-4 py-3 text-sm text-cream placeholder:text-cream/35 outline-none focus:border-gold"
-        />
-        <p class="text-[11px] text-cream/55 mt-1.5">
-          Parents will see a single "Photos &amp; Videos" button opening this folder.
-        </p>
-      </div>
+      <!-- TAB 1: SINGLE GALLERY LINK CONTROL -->
+      <section id="apanel-gallery" class="apanel glass rounded-3xl p-6 sm:p-7 space-y-5">
+        <div class="flex items-center justify-between gap-4 rounded-2xl bg-navy-700/80 border border-gold/15 p-4">
+          <div>
+            <p class="font-semibold text-sm text-cream">Release Photos &amp; Videos</p>
+            <p id="statusHint" class="text-xs text-cream/60 mt-0.5">Currently hidden (Coming Soon)</p>
+          </div>
+          <label class="inline-flex items-center cursor-pointer">
+            <input id="isReleased" type="checkbox" class="sr-only peer" />
+            <div class="w-12 h-7 bg-white/15 rounded-full peer peer-checked:bg-gold relative after:content-[''] after:absolute after:top-1 after:left-1 after:bg-navy after:w-5 after:h-5 after:rounded-full after:transition peer-checked:translate-x-5"></div>
+          </label>
+        </div>
 
-      <!-- Release Date / Note (optional) -->
-      <div>
-        <label for="releaseDateText" class="block text-xs font-semibold uppercase tracking-wider text-gold/90 mb-2">
-          Coming Soon Date Text <span class="text-cream/40 font-normal normal-case">(optional)</span>
-        </label>
-        <input
-          id="releaseDateText"
-          type="text"
-          placeholder="e.g. Coming Soon"
-          class="w-full rounded-xl bg-navy-700 border border-gold/25 px-4 py-3 text-sm text-cream placeholder:text-cream/35 outline-none focus:border-gold"
-        />
-      </div>
+        <div>
+          <label for="driveUrl" class="block text-xs font-semibold uppercase tracking-wider text-gold/90 mb-2">
+            Photos &amp; Videos Drive Link (Single Link)
+          </label>
+          <input id="driveUrl" type="url" placeholder="https://drive.google.com/drive/folders/..."
+            class="w-full rounded-xl bg-navy-700 border border-gold/25 px-4 py-3 text-sm text-cream placeholder:text-cream/35 outline-none focus:border-gold" />
+          <p class="text-[11px] text-cream/55 mt-1.5">
+            Parents will see a single "Photos &amp; Videos" button opening this folder.
+          </p>
+        </div>
 
-      <button
-        id="saveBtn"
-        type="button"
-        class="w-full rounded-xl bg-gold text-navy font-bold py-3.5 text-sm tracking-wide hover:bg-gold-soft transition disabled:opacity-50"
-      >
-        Save Changes
-      </button>
+        <div>
+          <label for="releaseDateText" class="block text-xs font-semibold uppercase tracking-wider text-gold/90 mb-2">
+            Coming Soon Date Text <span class="text-cream/40 font-normal normal-case">(optional)</span>
+          </label>
+          <input id="releaseDateText" type="text" placeholder="e.g. Coming Soon"
+            class="w-full rounded-xl bg-navy-700 border border-gold/25 px-4 py-3 text-sm text-cream placeholder:text-cream/35 outline-none focus:border-gold" />
+        </div>
 
-      <p id="msgBox" class="text-center text-xs min-h-[18px]"></p>
+        <button id="saveBtn" type="button"
+          class="w-full rounded-xl bg-gold text-navy font-bold py-3.5 text-sm tracking-wide hover:bg-gold-soft transition disabled:opacity-50">
+          Save Changes
+        </button>
+
+        <p id="msgBox" class="text-center text-xs min-h-[18px]"></p>
+      </section>
+
+      <!-- TAB 2: PARENT FEEDBACK VIEWER -->
+      <section id="apanel-feedback" class="apanel hidden space-y-4">
+        <div class="glass rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="font-serifx text-lg text-cream">Parent Feedback</h2>
+            <p id="avgRatingText" class="text-xs text-gold mt-0.5">Loading ratings…</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <select id="filterClass" class="rounded-xl bg-navy-700 border border-gold/25 px-3 py-2 text-xs text-cream outline-none">
+              <option value="ALL">All Classes</option>
+            </select>
+            <button id="refreshFb" type="button" class="rounded-xl bg-navy-700 border border-gold/25 px-3 py-2 text-xs text-gold hover:bg-navy-600">
+              ⟳ Refresh
+            </button>
+          </div>
+        </div>
+
+        <div id="fbList" class="space-y-3">
+          <div class="glass rounded-2xl p-6 text-center text-sm text-cream/60">Loading feedback…</div>
+        </div>
+      </section>
+
     </div>
   </div>
 
@@ -106,8 +160,8 @@ const SUPABASE_URL      = 'https://hpqqtgewobddztzysaaf.supabase.co';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhwcXF0Z2V3b2JkZHp0enlzYWFmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU1MjA0MTcsImV4cCI6MjExMTA5NjQxN30.QFVIh1ykoMZW6On_XxdK-SifcI9JtdykFpnCNrawC84';
 
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-
 const $ = (id) => document.getElementById(id);
+let allFeedback = [];
 
 function updateHint() {
   $('statusHint').textContent = $('isReleased').checked
@@ -120,6 +174,44 @@ function setMsg(text, isErr = false) {
   el.textContent = text;
   el.className = 'text-center text-xs min-h-[18px] ' + (isErr ? 'text-red-300' : 'text-emerald-300');
 }
+
+function showDashboard(show) {
+  $('loginBox').classList.toggle('hidden', show);
+  $('dashBox').classList.toggle('hidden', !show);
+  if (show) {
+    loadSettings();
+    loadFeedback();
+  }
+}
+
+async function checkSession() {
+  const { data } = await sb.auth.getSession();
+  showDashboard(Boolean(data?.session));
+}
+
+$('loginForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  $('loginErr').textContent = '';
+  const btn = $('loginBtn');
+  btn.disabled = true; btn.textContent = 'Signing in…';
+
+  const email = $('loginEmail').value.trim();
+  const password = $('loginPass').value;
+
+  const { error } = await sb.auth.signInWithPassword({ email, password });
+  btn.disabled = false; btn.textContent = 'Login to Admin Panel';
+
+  if (error) {
+    $('loginErr').textContent = error.message || 'Invalid credentials.';
+  } else {
+    showDashboard(true);
+  }
+});
+
+$('logoutBtn').addEventListener('click', async () => {
+  await sb.auth.signOut();
+  showDashboard(false);
+});
 
 async function loadSettings() {
   try {
@@ -144,8 +236,7 @@ async function loadSettings() {
 
 async function saveSettings() {
   const btn = $('saveBtn');
-  btn.disabled = true;
-  btn.textContent = 'Saving…';
+  btn.disabled = true; btn.textContent = 'Saving…';
   setMsg('');
 
   const link = $('driveUrl').value.trim();
@@ -157,25 +248,120 @@ async function saveSettings() {
   };
 
   try {
-    const { error } = await sb
-      .from('event_settings')
-      .update(payload)
-      .eq('id', 1);
-
+    const { error } = await sb.from('event_settings').update(payload).eq('id', 1);
     if (error) throw error;
-    setMsg('Saved! Live page will update automatically.');
+    setMsg('Saved! Live website updated.');
   } catch (err) {
     console.error(err);
-    setMsg('Error saving: ' + (err.message || 'Check Supabase permissions'), true);
+    setMsg('Error saving: ' + (err.message || 'Check permissions'), true);
   } finally {
-    btn.disabled = false;
-    btn.textContent = 'Save Changes';
+    btn.disabled = false; btn.textContent = 'Save Changes';
   }
 }
 
+async function loadFeedback() {
+  try {
+    const { data, error } = await sb
+      .from('parent_feedback')
+      .select('*')
+      .order('created_at', { ascending: false });
+
+    if (error) throw error;
+    allFeedback = data || [];
+    $('fbCount').textContent = allFeedback.length;
+
+    // Populate class filter
+    const sel = $('filterClass');
+    const prev = sel.value;
+    const uniqueClasses = [...new Set(allFeedback.map(f => f.student_class).filter(Boolean))];
+    sel.innerHTML = '<option value="ALL">All Classes</option>';
+    uniqueClasses.forEach(cls => {
+      const opt = document.createElement('option');
+      opt.value = cls; opt.textContent = cls;
+      sel.appendChild(opt);
+    });
+    if (uniqueClasses.includes(prev)) sel.value = prev;
+
+    renderFeedback();
+  } catch (err) {
+    console.error(err);
+    $('fbList').innerHTML = '<div class="glass rounded-2xl p-6 text-center text-sm text-red-300">Could not load feedback.</div>';
+  }
+}
+
+function renderFeedback() {
+  const filter = $('filterClass').value;
+  const items = filter === 'ALL' ? allFeedback : allFeedback.filter(f => f.student_class === filter);
+
+  if (allFeedback.length) {
+    const avg = (allFeedback.reduce((s, f) => s + (Number(f.rating) || 0), 0) / allFeedback.length).toFixed(1);
+    $('avgRatingText').textContent = `★ ${avg} / 5 average across ${allFeedback.length} responses`;
+  } else {
+    $('avgRatingText').textContent = 'No responses yet';
+  }
+
+  const list = $('fbList');
+  list.innerHTML = '';
+
+  if (!items.length) {
+    list.innerHTML = '<div class="glass rounded-2xl p-6 text-center text-sm text-cream/60">No feedback found.</div>';
+    return;
+  }
+
+  items.forEach(item => {
+    const card = document.createElement('div');
+    card.className = 'glass rounded-2xl p-4 sm:p-5 space-y-2';
+
+    const top = document.createElement('div');
+    top.className = 'flex items-start justify-between gap-2';
+
+    const left = document.createElement('div');
+    const name = document.createElement('span');
+    name.className = 'font-semibold text-sm text-cream';
+    name.textContent = item.parent_name || 'Anonymous Parent';
+
+    const badge = document.createElement('span');
+    badge.className = 'ml-2 text-[11px] px-2.5 py-0.5 rounded-full bg-gold/15 text-gold border border-gold/30';
+    badge.textContent = item.student_class || 'Class N/A';
+    left.append(name, badge);
+
+    const stars = document.createElement('div');
+    stars.className = 'text-gold text-sm shrink-0';
+    const r = Math.max(0, Math.min(5, Number(item.rating) || 0));
+    stars.textContent = '★'.repeat(r) + '☆'.repeat(5 - r);
+
+    top.append(left, stars);
+
+    const msg = document.createElement('p');
+    msg.className = 'text-sm text-cream/85 leading-relaxed whitespace-pre-line';
+    msg.textContent = item.message || '';
+
+    const meta = document.createElement('div');
+    meta.className = 'flex items-center justify-between pt-1 text-[11px] text-cream/45';
+    const dt = item.created_at ? new Date(item.created_at).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }) : '';
+    meta.textContent = dt;
+
+    card.append(top, msg, meta);
+    list.appendChild(card);
+  });
+}
+
+// Tabs
+document.querySelectorAll('.atab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.atab').forEach(b => { b.classList.remove('tab-active'); b.classList.add('text-cream/70'); });
+    btn.classList.add('tab-active'); btn.classList.remove('text-cream/70');
+    document.querySelectorAll('.apanel').forEach(p => p.classList.add('hidden'));
+    $('apanel-' + btn.dataset.tab).classList.remove('hidden');
+  });
+});
+
 $('isReleased').addEventListener('change', updateHint);
 $('saveBtn').addEventListener('click', saveSettings);
-document.addEventListener('DOMContentLoaded', loadSettings);
+$('filterClass').addEventListener('change', renderFeedback);
+$('refreshFb').addEventListener('click', loadFeedback);
+
+document.addEventListener('DOMContentLoaded', checkSession);
 </script>
 </body>
 </html>
